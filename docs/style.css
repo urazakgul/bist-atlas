@@ -84,14 +84,6 @@ code {
 .sidebar::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
 
 .sidebar-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.brand { display: flex; align-items: center; gap: 11px; }
-.brand-mark {
-  width: 38px; height: 38px; border-radius: 11px; flex: none;
-  background: linear-gradient(135deg, var(--accent), #6366f1);
-  color: #fff; display: grid; place-items: center;
-  box-shadow: 0 6px 18px rgba(56, 189, 248, 0.28);
-}
-.brand-mark svg { width: 20px; height: 20px; }
 .brand-title-row { display: flex; align-items: center; gap: 8px; }
 h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
 .version-pill {
