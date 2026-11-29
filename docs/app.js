@@ -164,22 +164,12 @@
   function initMap() {
     map = L.map("map", { zoomControl: true, zoomSnap: 0.1, minZoom: 4, maxBounds: [[30, 18], [46, 52]] });
     showTurkey();
-    if (location.protocol === "file:") {
-      // OSM, dosyadan (file://) açılan sayfaların karo isteklerini engelliyor (403).
-      // Bu durumda Referer gerektirmeyen Esri gri altlığı kullanılır.
-      const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-      const name = dark ? "World_Dark_Gray_Base" : "World_Light_Gray_Base";
-      L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${name}/MapServer/tile/{z}/{y}/{x}`, {
-        maxZoom: 16,
-        attribution: 'Altlık &copy; <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, &copy; OpenStreetMap katkıcıları',
-      }).addTo(map);
-    } else {
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        className: "base-tiles",
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları',
-      }).addTo(map);
-    }
+    // Koyu altlık (CARTO Dark Matter). Referer istemediği için dosyadan (file://) açılınca da çalışır.
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      subdomains: "abcd",
+      maxZoom: 20,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    }).addTo(map);
     markerLayer = L.layerGroup().addTo(map);
     // Kullanıcı haritayı oynatmadıysa pencere boyutu değişince yeniden sığdır
     map.on("dragstart zoomstart", () => { isDefaultView = false; });

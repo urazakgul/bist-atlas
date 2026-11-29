@@ -184,12 +184,8 @@ h1 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
 }
 .opt[hidden] { display: none; }
 
-/* OSM karoları: açık temada hafif soluk, koyu temada ters çevrilmiş */
-.base-tiles { filter: saturate(.75) brightness(1.02); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .base-tiles { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.5); }
-}
-:root[data-theme="dark"] .base-tiles { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.5); }
+/* Altlık her temada koyu (CARTO Dark Matter); karo yüklenene kadar aynı tonda zemin */
+#map.leaflet-container { background: #0e0e0e; }
 
 /* Açık filtre alanı kenar çubuğunda kalan yüksekliğin tamamını doldurur */
 .tab-panel { flex: 1 0 auto; }
