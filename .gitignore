@@ -1,0 +1,14 @@
+# Repoda yalnızca GitHub Pages'in yayınladığı dosyalar tutulur (Pages kaynağı: /docs).
+# Diğer her şey (scriptler, ham veri, önbellekler, yardımcı dosyalar) yereldir.
+/*
+!/.gitignore
+
+!/docs/
+/docs/*
+!/docs/index.html
+!/docs/app.js
+!/docs/style.css
+
+!/docs/data/
+/docs/data/*
+!/docs/data/companies.js

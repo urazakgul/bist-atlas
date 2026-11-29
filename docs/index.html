@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BIST Atlas</title>
+  <meta name="description" content="Borsa İstanbul şirketlerinin merkez adresleri Türkiye haritası üzerinde; endeks, sektör ve pazara göre filtrelenebilir.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside id="sidebar" class="sidebar">
+    <header class="sidebar-head">
+      <div>
+        <h1>BIST Atlas</h1>
+        <p class="subtitle">Borsa İstanbul şirketlerinin merkez adresleri</p>
+      </div>
+      <button id="close-sidebar" class="icon-btn only-mobile" aria-label="Filtreleri kapat">✕</button>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Kenar çubuğu bölümleri">
+      <button type="button" class="tab" role="tab" id="tab-filters" aria-controls="panel-filters" aria-selected="true">Filtreler</button>
+      <button type="button" class="tab" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false">Hakkında</button>
+    </nav>
+
+    <div class="tab-panel" id="panel-filters" role="tabpanel" aria-labelledby="tab-filters">
+    <div class="summary">
+      <span><strong id="count-shown">–</strong> / <span id="count-total">–</span> şirket gösteriliyor</span>
+      <button id="reset" class="link-btn" type="button">Filtreleri temizle</button>
+    </div>
+
+    <label class="search">
+      <span class="visually-hidden">Şirket ara</span>
+      <input id="search" type="search" placeholder="Şirket adı veya kodu ara…" autocomplete="off">
+    </label>
+
+    <details class="filter" open>
+      <summary>Sermaye Piyasası Aracının İşlem Gördüğü Pazar <span class="badge" data-badge="market"></span></summary>
+      <div class="options" id="filter-market"></div>
+    </details>
+
+    <details class="filter">
+      <summary>Şirketin Sektörü <span class="badge" data-badge="sector"></span></summary>
+      <div class="options" id="filter-sector"></div>
+    </details>
+
+    <details class="filter">
+      <summary>Şirketin Dahil Olduğu Endeksler <span class="badge" data-badge="index"></span></summary>
+      <input class="option-search" id="index-search" type="search" placeholder="Endeks ara…" autocomplete="off">
+      <div class="options" id="filter-index"></div>
+    </details>
+
+    <details class="filter" id="unmapped-box" hidden>
+      <summary>Haritada gösterilemeyenler <span class="badge" id="unmapped-count"></span></summary>
+      <ul class="unmapped" id="unmapped-list"></ul>
+    </details>
+
+      <p class="updated" id="updated"></p>
+    </div>
+
+    <div class="tab-panel about" id="panel-about" role="tabpanel" aria-labelledby="tab-about" hidden>
+      <p>Bir filtre grubunda birden fazla seçim yaptığınızda bunlardan herhangi birine uyan şirketler gösterilir. Farklı gruplarda seçim yaptığınızda ise şirketin her gruptaki seçime uyması gerekir. Şirket bilgileri KAP'tan alınmıştır.</p>
+      <p>Hatalı bir bilgi görürseniz şirket kartının altındaki “Hata bildir” bağlantılarını kullanabilirsiniz. Genel öneri ve geri bildirimler için <a href="https://github.com/urazakgul/bist-atlas/issues/new" target="_blank" rel="noopener">GitHub'da issue açabilir</a> ya da <a href="https://x.com/intent/post?text=%40urazdev%20BIST%20Atlas%20hakk%C4%B1nda%3A%20&amp;url=https%3A%2F%2Furazakgul.github.io%2Fbist-atlas%2F" target="_blank" rel="noopener">X'te @urazdev'i etiketleyebilirsiniz</a>.</p>
+      <p><a class="social" href="https://x.com/urazdev" target="_blank" rel="noopener" aria-label="X profili @urazdev">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        <span>@urazdev</span></a></p>
+    </div>
+  </aside>
+
+  <main class="map-wrap">
+    <button id="open-sidebar" class="fab only-mobile" type="button">Filtreler <span id="fab-count"></span></button>
+    <div id="map" role="region" aria-label="Şirket haritası"></div>
+    <div id="loading" class="loading">Veriler yükleniyor…</div>  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="data/companies.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
