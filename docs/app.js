@@ -164,12 +164,15 @@
   function initMap() {
     map = L.map("map", { zoomControl: true, zoomSnap: 0.1, minZoom: 4, maxBounds: [[30, 18], [46, 52]] });
     showTurkey();
-    // Koyu altlık (CARTO Dark Matter). Referer istemediği için dosyadan (file://) açılınca da çalışır.
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-      subdomains: "abcd",
-      maxZoom: 20,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    // Koyu altlık: Esri Dark Gray Canvas (anahtar gerektirmez, file:// ile de çalışır).
+    // Zemin ve yer adları ayrı katmanlar; 16'dan sonra karolar büyütülerek gösterilir.
+    const esri = (name) => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${name}/MapServer/tile/{z}/{y}/{x}`;
+    const tileOpts = { maxNativeZoom: 16, maxZoom: 19 };
+    L.tileLayer(esri("World_Dark_Gray_Base"), {
+      ...tileOpts,
+      attribution: 'Altlık &copy; <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, &copy; OpenStreetMap katkıcıları',
     }).addTo(map);
+    L.tileLayer(esri("World_Dark_Gray_Reference"), tileOpts).addTo(map);
     markerLayer = L.layerGroup().addTo(map);
     // Kullanıcı haritayı oynatmadıysa pencere boyutu değişince yeniden sığdır
     map.on("dragstart zoomstart", () => { isDefaultView = false; });

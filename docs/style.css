@@ -184,8 +184,8 @@ h1 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
 }
 .opt[hidden] { display: none; }
 
-/* Altlık her temada koyu (CARTO Dark Matter); karo yüklenene kadar aynı tonda zemin */
-#map.leaflet-container { background: #0e0e0e; }
+/* Altlık her temada koyu (Esri Dark Gray Canvas); karo yüklenene kadar deniz tonunda zemin */
+#map.leaflet-container { background: #232427; }
 
 /* Açık filtre alanı kenar çubuğunda kalan yüksekliğin tamamını doldurur */
 .tab-panel { flex: 1 0 auto; }
