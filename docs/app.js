@@ -177,7 +177,8 @@
 
   function initMap() {
     // Bounds are wider than Turkey so the map can pan to fit popups of companies near the edges.
-    map = L.map("map", { zoomControl: true, zoomSnap: 0.1, minZoom: 4, maxZoom: 13, maxBounds: [[28, 14], [50, 56]] });
+    // The north bound is far out because tall, zoomed-out phone screens need that room above a marker.
+    map = L.map("map", { zoomControl: true, zoomSnap: 0.1, minZoom: 4, maxZoom: 13, maxBounds: [[28, 14], [72, 56]] });
     // Popup height is capped by the map height (--map-h in style.css)
     const setMapHeight = () => document.documentElement.style.setProperty("--map-h", `${map.getSize().y}px`);
     setMapHeight();
