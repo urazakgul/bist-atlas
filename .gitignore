@@ -1,5 +1,5 @@
-# Repoda yalnızca GitHub Pages'in yayınladığı dosyalar tutulur (Pages kaynağı: /docs).
-# Diğer her şey (scriptler, ham veri, önbellekler, yardımcı dosyalar) yereldir.
+# Only the files published by GitHub Pages (source: /docs) are tracked.
+# Everything else (scripts, raw data, caches) stays local.
 /*
 !/.gitignore
 

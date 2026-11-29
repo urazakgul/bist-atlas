@@ -111,7 +111,7 @@ h1 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
 
 .unmapped { margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
 
-/* Kenar çubuğu sekmeleri */
+/* Sidebar tabs */
 .tabs { display: flex; gap: 4px; padding: 4px; background: var(--chip); border-radius: 10px; flex: none; }
 .tab {
   flex: 1; padding: 7px 10px; border: 0; border-radius: 7px; background: none; cursor: pointer;
@@ -149,7 +149,7 @@ h1 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
 .pop-title { font-size: 15px; font-weight: 700; margin: 0 0 2px; padding-right: 12px; }
 .pop-codes { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
 .code { background: var(--accent); color: #fff; font-weight: 700; font-size: 11px; padding: 2px 7px; border-radius: 6px; }
-/* Kartın başlık, not ve bağlantı kısımları ~320px; bilgi listesi kalan yüksekliğe sığar */
+/* Title, note and links take ~320px; the field list fits in the remaining map height */
 .pop-grid { display: grid; grid-template-columns: 108px 1fr; gap: 6px 10px; max-height: clamp(90px, calc(var(--map-h, 100vh) - 340px), 300px); overflow-y: auto; }
 .pop-grid dt { color: var(--muted); font-weight: 500; }
 .pop-grid dd { margin: 0; overflow-wrap: anywhere; }
@@ -185,10 +185,10 @@ h1 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
 }
 .opt[hidden] { display: none; }
 
-/* Zemin her temada koyu; harita arka planı denizdir (kara: app.js drawBasemap) */
+/* Always dark; the background is the sea (land is drawn in app.js) */
 #map.leaflet-container { background: #15171c; }
 
-/* Açık filtre alanı kenar çubuğunda kalan yüksekliğin tamamını doldurur */
+/* The open filter fills the remaining sidebar height */
 .tab-panel { flex: 1 0 auto; }
 #panel-filters { flex: 1 1 0; min-height: fit-content; }
 .tab-panel > * { flex: none; }
@@ -203,7 +203,7 @@ h1 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
 .filter .option-search { flex: none; }
 .filter .options, .filter .unmapped { flex: 1 1 0; min-height: 0; max-height: none; overflow-y: auto; }
 
-/* Sayaç kutusu nötr renkte: kırmızı zemin hata uyarısı gibi görünüyordu */
+/* Neutral color: a red background read as an error */
 .summary { background: var(--chip); border: 1px solid var(--border); }
 .summary .link-btn { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
 .summary .link-btn:hover { color: var(--text); }
@@ -213,6 +213,3 @@ h1 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
 .social { display: inline-flex; align-items: center; gap: 7px; color: var(--text); text-decoration: none; font-weight: 600; }
 .social svg { width: 15px; height: 15px; fill: currentColor; }
 .social:hover span { text-decoration: underline; }
-
-/* Ara zoom düzeylerinde (ör. 6.3) karolar arasında ince çizgi kalmasın diye hafif bindirme */
-.leaflet-container img.leaflet-tile { width: 256.5px !important; height: 256.5px !important; mix-blend-mode: normal; }

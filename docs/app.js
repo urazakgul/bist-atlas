@@ -10,12 +10,12 @@
     ilce: "İlçe merkezi (yaklaşık)",
     il: "İl merkezi (yaklaşık)",
   };
-  // Hata bildirimi
+  // Error reporting
   const SITE_URL = "https://urazakgul.github.io/bist-atlas/";
   const ISSUE_URL = "https://github.com/urazakgul/bist-atlas/issues/new";
   const X_HANDLE = "urazdev";
 
-  // ---------- Yardımcılar ----------
+  // ---------- Helpers ----------
   const $ = (sel) => document.querySelector(sel);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -36,7 +36,7 @@
   const indexKeys = (c) => (c.indices.length ? c.indices : [NONE]);
   const marketKeys = (c) => (c.market.length ? c.market : [NONE]);
 
-  // ---------- Durum ----------
+  // ---------- State ----------
   const state = { q: "", market: new Set(), sector: new Set(), index: new Set() };
   let companies = [];
   let map, markerLayer;
@@ -59,7 +59,7 @@
     history.replaceState(null, "", h ? "#" + h : location.pathname + location.search);
   }
 
-  // `skip`: sayımlar için o filtre grubunu yok say (faceted sayım)
+  // `skip`: ignore this filter group (used for faceted counts)
   function matches(c, skip) {
     if (state.q && !c._search.includes(fold(state.q))) return false;
     if (skip !== "market" && state.market.size && !marketKeys(c).some((k) => state.market.has(k))) return false;
@@ -68,7 +68,7 @@
     return true;
   }
 
-  // ---------- Filtre arayüzü ----------
+  // ---------- Filter UI ----------
   function optionHTML(group, value, label, extraClass = "") {
     return `<label class="opt ${extraClass}" data-value="${esc(value)}">
       <input type="checkbox" data-group="${group}" value="${esc(value)}">
@@ -76,12 +76,10 @@
   }
 
   function buildFilters() {
-    // Pazar
     const markets = [...new Set(companies.flatMap((c) => c.market))].sort(trSort);
     $("#filter-market").innerHTML = markets.map((m) => optionHTML("market", m, titleCase(m))).join("")
       + (companies.some((c) => !c.market.length) ? optionHTML("market", NONE, "Pazar bilgisi yok") : "");
 
-    // Sektör: ana sektör -> alt sektörler
     const tree = new Map();
     companies.forEach((c) => {
       if (!c.sector_main) return;
@@ -101,7 +99,6 @@
     if (companies.some((c) => !c.sector_main)) html += optionHTML("sector", NONE, "Sektör bilgisi yok");
     $("#filter-sector").innerHTML = html;
 
-    // Endeks
     const indices = [...new Set(companies.flatMap((c) => c.indices))].sort(trSort);
     $("#filter-index").innerHTML = indices.map((i) => optionHTML("index", i, i)).join("")
       + (companies.some((c) => !c.indices.length) ? optionHTML("index", NONE, "Hiçbir endekste değil") : "");
@@ -153,16 +150,16 @@
     }
   }
 
-  // ---------- Harita ----------
-  // Varsayılan görünüm: Türkiye, ekran boyutu ne olursa olsun tam sığacak yakınlıkta
+  // ---------- Map ----------
+  // Default view: fit all of Turkey regardless of screen size
   let isDefaultView = false;
   function showTurkey() {
     map.fitBounds(TURKEY_BOUNDS, { padding: [10, 10], animate: false });
     isDefaultView = true;
   }
 
-  // Zemin: karo sunucusu yok; Natural Earth sınırları (data/basemap.js) doğrudan çizilir.
-  // Deniz rengi #map arka planıdır (style.css).
+  // No tile server: Natural Earth borders (data/basemap.js) are drawn directly.
+  // The sea is the #map background color (style.css).
   const SHOW_PROVINCE_BORDERS = true;
   function drawBasemap() {
     const geo = window.BIST_BASEMAP;
@@ -179,22 +176,21 @@
   }
 
   function initMap() {
-    // Gezinme sınırı Türkiye'den geniş: kıyıya yakın bir şirketin kartı açılınca harita
-    // kartı sığdırmak için kayabilsin (dar sınırda kart ekranın dışında kalıyordu).
+    // Bounds are wider than Turkey so the map can pan to fit popups of companies near the edges.
     map = L.map("map", { zoomControl: true, zoomSnap: 0.1, minZoom: 4, maxZoom: 13, maxBounds: [[28, 14], [50, 56]] });
-    // Kart yüksekliği harita yüksekliğine göre sınırlanır (style.css: --map-h)
+    // Popup height is capped by the map height (--map-h in style.css)
     const setMapHeight = () => document.documentElement.style.setProperty("--map-h", `${map.getSize().y}px`);
     setMapHeight();
     map.on("resize", setMapHeight);
     showTurkey();
     drawBasemap();
     markerLayer = L.layerGroup().addTo(map);
-    // Kullanıcı haritayı oynatmadıysa pencere boyutu değişince yeniden sığdır
+    // Refit on resize unless the user has moved the map
     map.on("dragstart zoomstart", () => { isDefaultView = false; });
     map.on("resize", () => { if (isDefaultView) showTurkey(); });
   }
 
-  // GitHub'da bu şirket için önceden doldurulmuş bir issue formu açar.
+  // Prefilled GitHub issue for this company
   function issueLink(c) {
     const label = c.codes.join(", ") || c.name;
     const loc = c.lat != null
@@ -217,7 +213,7 @@
     return `${ISSUE_URL}?title=${encodeURIComponent(`Hatalı bilgi: ${label} – ${c.name}`)}&body=${encodeURIComponent(body)}`;
   }
 
-  // X'te @urazdev'i etiketleyen, herkese açık bir gönderi taslağı açar.
+  // Public X post draft that mentions the author
   function xLink(c) {
     const label = c.codes.join(", ") || (c.name.length > 60 ? c.name.slice(0, 57) + "…" : c.name);
     const text = `@${X_HANDLE} BIST Atlas'ta ${label} için hatalı bilgi: `;
@@ -267,8 +263,8 @@
       </div>`;
   }
 
-  // Aynı koordinata düşen şirketleri (ör. aynı mahalle) üst üste binmesinler diye
-  // o noktanın çevresine ayçiçeği sarmalı biçiminde dağıtır. İlk şirket tam noktada kalır.
+  // Spread companies sharing a coordinate (e.g. same neighborhood) in a sunflower spiral
+  // so they don't overlap. The first one stays on the exact point.
   function spreadDuplicates(list) {
     const groups = new Map();
     list.forEach((c) => {
@@ -276,7 +272,7 @@
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(c);
     });
-    const STEP = 0.0011; // derece (~120 m)
+    const STEP = 0.0011; // degrees (~120 m)
     const GOLDEN = Math.PI * (3 - Math.sqrt(5));
     groups.forEach((g) => {
       g.forEach((c, i) => {
@@ -299,7 +295,7 @@
     return m;
   }
 
-  // ---------- Güncelleme ----------
+  // ---------- Update ----------
   function render({ fit = false } = {}) {
     const visible = companies.filter((c) => matches(c));
     const mapped = visible.filter((c) => c._marker);
@@ -358,13 +354,12 @@
       render({ fit: true });
     });
 
-    // Akordeon: bir filtre alanı açılınca diğerleri kapanır
+    // Accordion: opening one filter closes the others
     const panels = [...document.querySelectorAll("#sidebar details.filter")];
     panels.forEach((d) => d.addEventListener("toggle", () => {
       if (d.open) panels.forEach((o) => { if (o !== d) o.open = false; });
     }));
 
-    // Sekmeler: Filtreler / Hakkında
     const tabs = [...document.querySelectorAll(".tab")];
     tabs.forEach((tab) => tab.addEventListener("click", () => {
       tabs.forEach((t) => {
@@ -379,7 +374,7 @@
     $("#close-sidebar").addEventListener("click", () => sidebar.classList.remove("open"));
   }
 
-  // ---------- Başlat ----------
+  // ---------- Init ----------
   async function main() {
     initMap();
     try {
