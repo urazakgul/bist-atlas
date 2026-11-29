@@ -593,6 +593,17 @@
     map.flyTo([c._lat, c._lon], 12, { duration: 0.75 });
   }
 
+  function setDensity(on) {
+    state.choropleth = on;
+    const btn = $("#btn-choropleth");
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", String(on));
+    $("#legend-heat").hidden = !on;
+    $(".map-wrap").classList.toggle("heat-on", on);
+    if (!on) $("#province-hover").hidden = true;
+    if (provincesLayer) provincesLayer.setStyle(provinceStyle);
+  }
+
   // ---------- Events ----------
   function bindEvents() {
     const onSearch = debounce(() => { state.q = $("#search").value.trim(); render({ fit: true }); }, 220);
@@ -648,14 +659,12 @@
     $("#btn-cmdk").addEventListener("click", openCmdK);
     $("#btn-fit").addEventListener("click", showTurkey);
     $("#btn-choropleth").addEventListener("click", () => {
-      state.choropleth = !state.choropleth;
-      const btn = $("#btn-choropleth");
-      btn.classList.toggle("active", state.choropleth);
-      btn.setAttribute("aria-pressed", String(state.choropleth));
-      $("#legend-heat").hidden = !state.choropleth;
-      $(".map-wrap").classList.toggle("heat-on", state.choropleth);
-      if (!state.choropleth) $("#province-hover").hidden = true;
-      if (provincesLayer) provincesLayer.setStyle(provinceStyle);
+      setDensity(!state.choropleth);
+      // The province filter belongs to the density layer: closing the layer removes it too
+      if (!state.choropleth && state.province) {
+        state.province = "";
+        render({ fit: true });
+      }
     });
     // Only an explicit choice is saved; until then the system theme is used
     $("#btn-theme").addEventListener("click", () => {
@@ -756,6 +765,8 @@
       buildFilters();
       readHash();
       bindEvents();
+      // A shared link with a province filter opens with the layer on
+      if (state.province) setDensity(true);
       render({ fit: Boolean(location.hash) });
     } catch (err) {
       $("#loading").textContent = "Veriler yüklenemedi: " + err.message;
