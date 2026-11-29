@@ -228,25 +228,15 @@ h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
 
 .map-hud-top {
   position: absolute; top: 14px; left: 56px; right: 16px; z-index: 800;
-  display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  pointer-events: none; flex-wrap: wrap;
+  display: flex; justify-content: flex-end; align-items: center;
+  pointer-events: none;
 }
-.preset-chips, .hud-actions {
+.hud-actions {
   display: flex; align-items: center; gap: 6px; pointer-events: auto;
   background: var(--panel-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border); border-radius: 12px; padding: 5px;
   box-shadow: var(--shadow); flex-wrap: wrap;
 }
-.preset-chip {
-  border: 0; background: transparent; color: var(--muted); cursor: pointer;
-  font: inherit; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 8px;
-  transition: background 0.15s, color 0.15s;
-}
-.preset-chip:hover { color: var(--text); background: var(--chip); }
-.preset-chip.active {
-  background: var(--accent); color: #050a12; font-weight: 700;
-}
-
 .hud-btn {
   display: inline-flex; align-items: center; gap: 6px;
   border: 1px solid transparent; background: transparent; color: var(--text);
@@ -409,11 +399,6 @@ h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
   font-size: 11.5px; color: var(--muted);
 }
 
-/* Icon-only toolbar buttons so the toolbar stays on one row */
-@media (max-width: 1240px) {
-  .hud-btn span, .hud-btn kbd { display: none; }
-}
-
 /* ---------- Mobile ---------- */
 .only-mobile { display: none; }
 .icon-btn { background: none; border: 0; font-size: 18px; cursor: pointer; color: var(--muted); }
@@ -431,10 +416,8 @@ h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
     transition: transform .22s ease; box-shadow: var(--shadow);
   }
   .sidebar.open { transform: none; }
-  .map-hud-top { top: 62px; left: 56px; right: 12px; flex-direction: column; align-items: flex-start; }
-  /* One horizontally scrollable row instead of wrapping over the map */
-  .preset-chips { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
-  .preset-chip { flex: none; }
+  .map-hud-top { top: 62px; left: 56px; right: 12px; justify-content: flex-start; }
+  .hud-btn span, .hud-btn kbd { display: none; }
   .map-wrap:has(.leaflet-popup) :is(.fab, .leaflet-control-zoom, .map-hud-top) { visibility: hidden; }
   .pop-grid { grid-template-columns: 1fr; gap: 2px; max-height: clamp(90px, calc(var(--map-h, 100vh) - 390px), 300px); }
   .pop-grid dd { margin-bottom: 6px; }

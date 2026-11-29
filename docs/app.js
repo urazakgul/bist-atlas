@@ -166,15 +166,6 @@
     const provBar = $("#active-province-bar");
     provBar.hidden = !state.province;
     if (state.province) $("#active-province-name").textContent = state.province;
-
-    // Sync floating preset chips
-    document.querySelectorAll(".preset-chip").forEach((btn) => {
-      const preset = btn.dataset.preset;
-      const isActive = preset === ""
-        ? (state.index.size === 0 && state.market.size === 0 && state.sector.size === 0 && !state.province && !state.q)
-        : (state.index.size === 1 && state.index.has(preset));
-      btn.classList.toggle("active", isActive);
-    });
   }
 
   function updateCounts() {
@@ -638,20 +629,6 @@
 
     $("#clear-province").addEventListener("click", () => {
       state.province = "";
-      render({ fit: true });
-    });
-
-    // Floating Preset Chips
-    $("#preset-chips").addEventListener("click", (e) => {
-      const btn = e.target.closest(".preset-chip");
-      if (!btn) return;
-      const preset = btn.dataset.preset;
-      state.index.clear();
-      if (!preset) {
-        state.q = ""; state.province = ""; state.market.clear(); state.sector.clear();
-      } else {
-        state.index.add(preset);
-      }
       render({ fit: true });
     });
 
