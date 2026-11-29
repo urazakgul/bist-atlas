@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BIST Atlas — Borsa İstanbul Şirket Haritası</title>
-  <meta name="description" content="Borsa İstanbul şirketlerinin merkez adresleri, il yoğunluğu ve sektör analizi interaktif Türkiye haritası üzerinde.">
+  <meta name="description" content="Borsa İstanbul şirketlerinin merkez adresleri, il yoğunluğu katmanıyla interaktif Türkiye haritası üzerinde.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -26,7 +26,6 @@
 
     <nav class="tabs" role="tablist" aria-label="Kenar çubuğu bölümleri">
       <button type="button" class="tab" role="tab" id="tab-filters" aria-controls="panel-filters" aria-selected="true">Filtreler</button>
-      <button type="button" class="tab" role="tab" id="tab-analytics" aria-controls="panel-analytics" aria-selected="false">Analiz</button>
       <button type="button" class="tab" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false">Hakkında</button>
     </nav>
 
@@ -76,41 +75,7 @@
       <p class="updated" id="updated"></p>
     </div>
 
-    <!-- TAB 2: CANLI ANALİZ -->
-    <div class="tab-panel analytics" id="panel-analytics" role="tabpanel" aria-labelledby="tab-analytics" hidden>
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <span class="kpi-label">GÖSTERİLEN</span>
-          <strong class="kpi-val" id="kpi-shown">–</strong>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">İL SAYISI</span>
-          <strong class="kpi-val" id="kpi-provinces">–</strong>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">LİDER İL PAYI</span>
-          <strong class="kpi-val accent" id="kpi-top-share">–</strong>
-        </div>
-      </div>
-
-      <section class="analytics-card">
-        <div class="analytics-head">
-          <h2>İl Bazlı Yoğunluk</h2>
-          <span class="analytics-sub">Tıkla ve odaklan</span>
-        </div>
-        <div id="chart-provinces" class="bar-list"></div>
-      </section>
-
-      <section class="analytics-card">
-        <div class="analytics-head">
-          <h2>Ana Sektör Dağılımı</h2>
-          <span class="analytics-sub">İlk 8 sektör</span>
-        </div>
-        <div id="chart-sectors" class="bar-list"></div>
-      </section>
-    </div>
-
-    <!-- TAB 3: HAKKINDA -->
+    <!-- TAB 2: HAKKINDA -->
     <div class="tab-panel about" id="panel-about" role="tabpanel" aria-labelledby="tab-about" hidden>
       <p>Bir filtre grubunda birden fazla seçim yaptığınızda bunlardan herhangi birine uyan şirketler gösterilir. Farklı gruplarda seçim yaptığınızda ise şirketin her gruptaki seçime uyması gerekir. Şirket bilgileri KAP'tan alınmıştır.</p>
       <p><strong>Kısayollar ve Özellikler:</strong> <code class="shortcut">⌘K</code> veya <code>/</code> tuşuyla şirketler arasında anında arama yapabilirsiniz. <strong>Yoğunluk</strong> katmanını açtığınızda şehir bazlı dağılımı görebilir, bir ile tıklayarak o ile göre filtreleyebilirsiniz.</p>

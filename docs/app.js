@@ -209,45 +209,6 @@
     }
   }
 
-  // ---------- Analytics Dashboard ----------
-  function renderAnalytics(visible) {
-    const provCounts = new Map();
-    const secCounts = new Map();
-    visible.forEach((c) => {
-      if (c.province) provCounts.set(c.province, (provCounts.get(c.province) || 0) + 1);
-      if (c.sector_main) secCounts.set(c.sector_main, (secCounts.get(c.sector_main) || 0) + 1);
-    });
-
-    const topProvs = [...provCounts.entries()].sort((a, b) => b[1] - a[1]);
-    const topSecs = [...secCounts.entries()].sort((a, b) => b[1] - a[1]);
-
-    $("#kpi-shown").textContent = visible.length;
-    $("#kpi-provinces").textContent = provCounts.size;
-    const leaderShare = visible.length && topProvs.length
-      ? `%${((topProvs[0][1] / visible.length) * 100).toFixed(1)}`
-      : "%0";
-    $("#kpi-top-share").textContent = leaderShare;
-
-    const maxP = topProvs[0]?.[1] || 1;
-    $("#chart-provinces").innerHTML = topProvs.slice(0, 10).map(([prov, n]) => {
-      const pct = ((n / maxP) * 100).toFixed(1);
-      const share = ((n / Math.max(1, visible.length)) * 100).toFixed(1);
-      return `<div class="bar-row" data-jump-province="${esc(prov)}">
-        <div class="bar-meta"><span class="bar-name">${esc(prov)}</span><span class="bar-val">${n} (%${share})</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
-      </div>`;
-    }).join("") || `<div class="cmdk-empty">Eşleşen veri yok</div>`;
-
-    const maxS = topSecs[0]?.[1] || 1;
-    $("#chart-sectors").innerHTML = topSecs.slice(0, 8).map(([sec, n]) => {
-      const pct = ((n / maxS) * 100).toFixed(1);
-      return `<div class="bar-row" data-jump-sector="${esc(sec)}">
-        <div class="bar-meta"><span class="bar-name">${esc(titleCase(sec))}</span><span class="bar-val">${n}</span></div>
-        <div class="bar-track"><div class="bar-fill amber" style="width:${pct}%"></div></div>
-      </div>`;
-    }).join("") || `<div class="cmdk-empty">Eşleşen sektör yok</div>`;
-  }
-
   // ---------- Map & Choropleth ----------
   // Default view: fit all of Turkey regardless of screen size
   let isDefaultView = false;
@@ -557,7 +518,6 @@
       `<li><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.codes.join(", ") || c.name)}</a> – ${esc(c.name)}</li>`).join("");
 
     updateCounts();
-    renderAnalytics(visible);
     syncInputs();
     writeHash();
 
@@ -668,26 +628,6 @@
     $("#clear-province").addEventListener("click", () => {
       state.province = "";
       render({ fit: true });
-    });
-
-    // Analytics click-to-filter
-    $("#panel-analytics").addEventListener("click", (e) => {
-      const pRow = e.target.closest("[data-jump-province]");
-      if (pRow) {
-        const prov = pRow.dataset.jumpProvince;
-        state.province = fold(state.province) === fold(prov) ? "" : prov;
-        render({ fit: true });
-        return;
-      }
-      const sRow = e.target.closest("[data-jump-sector]");
-      if (sRow) {
-        const main = sRow.dataset.jumpSector;
-        const kids = [...document.querySelectorAll(`.group-title[data-main="${CSS.escape(main)}"]`)]
-          .flatMap((el) => [...el.closest(".group").querySelectorAll('input[data-group="sector"]')]);
-        const allOn = kids.every((k) => state.sector.has(k.value));
-        kids.forEach((k) => { if (allOn) state.sector.delete(k.value); else state.sector.add(k.value); });
-        render({ fit: true });
-      }
     });
 
     // Floating Preset Chips
