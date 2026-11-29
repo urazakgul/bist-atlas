@@ -10,9 +10,24 @@
     ilce: "İlçe merkezi (yaklaşık)",
     il: "İl merkezi (yaklaşık)",
   };
+  // Error reporting
   const SITE_URL = "https://urazakgul.github.io/bist-atlas/";
   const ISSUE_URL = "https://github.com/urazakgul/bist-atlas/issues/new";
   const X_HANDLE = "urazdev";
+  const THEME_KEY = "bist-atlas-theme";
+  // Basemap spellings that differ from the Turkish province names used in the company data
+  const PROVINCE_NAMES = {
+    "Adiyaman": "Adıyaman", "Agri": "Ağrı", "Aydin": "Aydın", "Balikesir": "Balıkesir",
+    "Çankiri": "Çankırı", "Diyarbakir": "Diyarbakır", "Elazig": "Elazığ", "Eskisehir": "Eskişehir",
+    "Gümüshane": "Gümüşhane", "Iğdir": "Iğdır", "Istanbul": "İstanbul", "Izmir": "İzmir",
+    "K. Maras": "Kahramanmaraş", "Kinkkale": "Kırıkkale", "Kirklareli": "Kırklareli", "Kirsehir": "Kırşehir",
+    "Mugla": "Muğla", "Mus": "Muş", "Nevsehir": "Nevşehir", "Nigde": "Niğde", "Sanliurfa": "Şanlıurfa",
+    "Sirnak": "Şırnak", "Tekirdag": "Tekirdağ", "Usak": "Uşak", "Zinguldak": "Zonguldak",
+  };
+  const provinceName = (feature) => {
+    const name = feature.properties?.name || "";
+    return PROVINCE_NAMES[name] || name;
+  };
 
   // ---------- Helpers ----------
   const $ = (sel) => document.querySelector(sel);
@@ -35,6 +50,13 @@
   const indexKeys = (c) => (c.indices.length ? c.indices : [NONE]);
   const marketKeys = (c) => (c.market.length ? c.market : [NONE]);
 
+  // Storage can be blocked by the browser; the theme then just isn't remembered
+  const storage = {
+    get: (key) => { try { return localStorage.getItem(key); } catch { return null; } },
+    set: (key, value) => { try { localStorage.setItem(key, value); } catch { /* ignore */ } },
+  };
+  const systemTheme = () => (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+
   // ---------- State ----------
   const state = {
     q: "",
@@ -42,23 +64,23 @@
     market: new Set(),
     sector: new Set(),
     index: new Set(),
-    choropleth: true,
-    theme: localStorage.getItem("bist-atlas-theme") || "dark",
+    choropleth: false,
+    theme: storage.get(THEME_KEY) || systemTheme(),
   };
 
   let companies = [];
   let map, markerLayer;
   let countriesLayer, turkeyFillLayer, provincesLayer, turkeyOutlineLayer;
   let provinceCountMap = new Map();
-  let visibleTotal = 0;
+  let provinceBaseTotal = 0; // companies matching every filter except the province one
 
   function applyTheme(theme) {
     state.theme = theme;
     document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("bist-atlas-theme", theme);
     const isDark = theme === "dark";
-    $("#icon-sun").hidden = !isDark;
-    $("#icon-moon").hidden = isDark;
+    // SVG elements have no `hidden` property, so toggle the attribute
+    $("#icon-sun").toggleAttribute("hidden", !isDark);
+    $("#icon-moon").toggleAttribute("hidden", isDark);
     if (countriesLayer) restyleBasemap();
   }
 
@@ -82,6 +104,7 @@
     history.replaceState(null, "", h ? "#" + h : location.pathname + location.search);
   }
 
+  // `skip`: ignore this filter group (used for faceted counts)
   function matches(c, skip) {
     if (state.q && !c._search.includes(fold(state.q))) return false;
     if (skip !== "province" && state.province && fold(c.province) !== fold(state.province)) return false;
@@ -226,15 +249,17 @@
   }
 
   // ---------- Map & Choropleth ----------
+  // Default view: fit all of Turkey regardless of screen size
   let isDefaultView = false;
   function showTurkey() {
-    map.fitBounds(TURKEY_BOUNDS, { padding: [24, 24], animate: true });
+    // Not animated: an animated zoom fires "zoomstart" later and would clear isDefaultView
+    map.fitBounds(TURKEY_BOUNDS, { padding: [20, 20], animate: false });
     isDefaultView = true;
   }
 
   function provinceStyle(feature) {
     const isDark = state.theme === "dark";
-    const name = feature.properties?.name || "";
+    const name = provinceName(feature);
     const count = provinceCountMap.get(fold(name)) || 0;
     const isSelected = state.province && fold(state.province) === fold(name);
 
@@ -296,6 +321,8 @@
     }
   }
 
+  // No tile server: Natural Earth borders (data/basemap.js) are drawn directly.
+  // The sea is the #map background color (style.css).
   function drawBasemap() {
     const geo = window.BIST_BASEMAP;
     if (!geo) return;
@@ -308,11 +335,13 @@
     provincesLayer = L.geoJSON(geo.provinces, {
       style: provinceStyle,
       onEachFeature: (feature, layer) => {
-        const provName = feature.properties?.name || "";
+        const provName = provinceName(feature);
         layer.on({
+          // Hover and click-to-filter work only while the density layer is on
           mouseover: (e) => {
+            if (!state.choropleth) return;
             const count = provinceCountMap.get(fold(provName)) || 0;
-            const share = visibleTotal ? ((count / visibleTotal) * 100).toFixed(1) : "0.0";
+            const share = provinceBaseTotal ? ((count / provinceBaseTotal) * 100).toFixed(1) : "0.0";
             hoverEl.innerHTML = `${esc(provName)} · <strong>${count}</strong> şirket (${share}%)`;
             hoverEl.hidden = false;
             e.target.setStyle({ weight: 2.0, color: state.theme === "dark" ? "#38bdf8" : "#0284c7" });
@@ -322,6 +351,8 @@
             provincesLayer.resetStyle(e.target);
           },
           click: () => {
+            // A click that dismisses a popup must not also filter by the province underneath
+            if (!state.choropleth || clickClosesPopup) return;
             if (fold(state.province) === fold(provName)) {
               state.province = "";
               render({ fit: true });
@@ -340,7 +371,23 @@
     map.attributionControl.addAttribution('Sınırlar: <a href="https://www.naturalearthdata.com/">Natural Earth</a>');
   }
 
+  // Space the popup keeps free at the top, so it opens below the floating toolbar.
+  // Leaflet keeps a reference to this point, so updating it applies to every popup.
+  let popupPadding;
+  function updateMapMetrics() {
+    const hud = $(".map-hud-top");
+    // On small screens the toolbar is hidden while a popup is open (style.css)
+    const small = window.matchMedia("(max-width: 860px)").matches;
+    popupPadding.y = small ? 20 : hud.offsetTop + hud.offsetHeight + 10;
+    const root = document.documentElement.style;
+    root.setProperty("--map-h", `${map.getSize().y}px`);
+    root.setProperty("--popup-top", `${popupPadding.y}px`);
+  }
+
+  let clickClosesPopup = false;
   function initMap() {
+    // Bounds are wider than Turkey so the map can pan to fit popups of companies near the edges.
+    // The north bound is far out because tall, zoomed-out phone screens need that room above a marker.
     map = L.map("map", {
       zoomControl: true,
       zoomSnap: 0.1,
@@ -348,18 +395,25 @@
       maxZoom: 13,
       maxBounds: [[28, 14], [72, 56]],
     });
-    const setMapHeight = () => document.documentElement.style.setProperty("--map-h", `${map.getSize().y}px`);
-    setMapHeight();
-    map.on("resize", setMapHeight);
-    map.fitBounds(TURKEY_BOUNDS, { padding: [20, 20], animate: false });
-    isDefaultView = true;
+    // Popup height is capped by the map height (--map-h in style.css)
+    popupPadding = L.point(20, 20);
+    updateMapMetrics();
+    map.on("resize", updateMapMetrics);
+    // "preclick" runs before Leaflet closes the popup, "click" runs after
+    let popupOpen = false;
+    map.on("popupopen", () => { popupOpen = true; });
+    map.on("popupclose", () => { popupOpen = false; });
+    map.on("preclick", () => { clickClosesPopup = popupOpen; });
+    showTurkey();
     drawBasemap();
     markerLayer = L.layerGroup().addTo(map);
+    // Refit on resize unless the user has moved the map
     map.on("dragstart zoomstart", () => { isDefaultView = false; });
     map.on("resize", () => { if (isDefaultView) showTurkey(); });
   }
 
   // ---------- Popups & Markers ----------
+  // Prefilled GitHub issue for this company
   function issueLink(c) {
     const label = c.codes.join(", ") || c.name;
     const loc = c.lat != null
@@ -372,28 +426,35 @@
       `**Merkez adresi:** ${c.address || "-"}`,
       `**Haritadaki il / ilçe:** ${[c.province, c.district].filter(Boolean).join(" / ") || "-"}`,
       `**Haritadaki konum:** ${loc}`,
-      "", "### Ne yanlış?", "", "", "### Doğrusu ne olmalı? (Biliyorsanız kaynağıyla birlikte)", "",
+      "",
+      "### Ne yanlış?",
+      "",
+      "",
+      "### Doğrusu ne olmalı? (Biliyorsanız kaynağıyla birlikte)",
+      "",
     ].join("\n");
     return `${ISSUE_URL}?title=${encodeURIComponent(`Hatalı bilgi: ${label} – ${c.name}`)}&body=${encodeURIComponent(body)}`;
   }
 
+  // Public X post draft that mentions the author
   function xLink(c) {
     const label = c.codes.join(", ") || (c.name.length > 60 ? c.name.slice(0, 57) + "…" : c.name);
     const text = `@${X_HANDLE} BIST Atlas'ta ${label} için hatalı bilgi: `;
     return `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(SITE_URL)}`;
   }
 
+  // KAP's website field is free text that may hold several addresses with various separators
+  function websiteLinks(text) {
+    const found = text.match(/(?:https?:\/\/|www\.)[^\s,;&]+/gi) || [text.trim()];
+    return found
+      .map((u) => `<a href="${esc(/^https?:\/\//i.test(u) ? u : "http://" + u)}" target="_blank" rel="noopener">${esc(u)}</a>`)
+      .join("<br>");
+  }
+
   function popupHTML(c) {
     const row = (label, value) => (value ? `<dt>${label}</dt><dd>${value}</dd>` : "");
     const chips = (arr) => (arr.length ? `<div class="chips">${arr.map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div>` : "");
-    const website = c.website
-      ? c.website
-          .split(/\s+\/\s+|\s*[,;]\s*/)
-          .map((u) => u.trim())
-          .filter(Boolean)
-          .map((u) => `<a href="${esc(/^https?:\/\//i.test(u) ? u : "http://" + u)}" target="_blank" rel="noopener">${esc(u)}</a>`)
-          .join("<br>")
-      : "";
+    const website = c.website ? websiteLinks(c.website) : "";
     const emails = c.email.map((e) => `<a href="mailto:${esc(e)}">${esc(e)}</a>`).join("<br>");
     const sector = [c.sector_main, c.sector_sub].filter(Boolean).map((s) => esc(titleCase(s))).join(" › ");
     const mapProvince = c.province ? esc(c.province) + (c.district ? ` / ${esc(titleCase(c.district))}` : "") : "";
@@ -408,19 +469,21 @@
       <div class="pop-codes">${c.codes.map((k) => `<span class="code">${esc(k)}</span>`).join("")}</div>
       <dl class="pop-grid">
         ${row("Merkez Adresi", esc(c.address))}
-        ${row("E-Posta", emails)}
-        ${row("Web Sitesi", website)}
-        ${row("Denetim Kuruluşu", esc(c.auditor))}
-        ${row("Endeksler", chips(c.indices))}
-        ${row("Sektör", sector)}
-        ${row("Pazar", chips(c.market))}
-        ${row("Merkez İli", mapProvince)}
+        ${row("Elektronik Posta Adresi", emails)}
+        ${row("İnternet Adresi", website)}
+        ${row("Şirketin Süresi", esc(c.duration))}
+        ${row("Bağımsız Denetim Kuruluşu", esc(c.auditor))}
+        ${row("Şirketin Dahil Olduğu Endeksler", chips(c.indices))}
+        ${row("Şirketin Sektörü", sector)}
+        ${row("Sermaye Piyasası Aracının İşlem Gördüğü Pazar", chips(c.market))}
+        ${row("KAP listesindeki il", esc(titleCase(listCity)))}
+        ${row("Merkez adresi ili", mapProvince)}
       </dl>
-      ${provinceDiffers ? `<div class="note">KAP listesindeki il (${esc(titleCase(listCity))}) ile merkez adresinin ili (${esc(c.province)}) farklı.</div>` : ""}
+      ${provinceDiffers ? `<div class="note">KAP listesindeki il (${esc(titleCase(listCity))}) ile merkez adresinin ili (${esc(c.province)}) farklı. Harita merkez adresini gösterir.</div>` : ""}
       ${c.geo_precision && c.geo_precision !== "mahalle" ? `<div class="note">Konum: ${PRECISION_LABEL[c.geo_precision]}. Tam yer için Google Maps bağlantısını kullanın.</div>` : ""}
       <div class="pop-links">
         <a href="${esc(c.url)}" target="_blank" rel="noopener">KAP sayfası ↗</a>
-        ${gmaps ? `<a href="${gmaps}" target="_blank" rel="noopener">Google Maps ↗</a>` : ""}
+        ${gmaps ? `<a href="${gmaps}" target="_blank" rel="noopener">Google Maps'te aç ↗</a>` : ""}
       </div>
       <div class="pop-report">
         <span>Hatalı bilgi mi var?</span>
@@ -429,6 +492,8 @@
       </div>`;
   }
 
+  // Spread companies sharing a coordinate (e.g. same neighborhood) in a sunflower spiral
+  // so they don't overlap. The first one stays on the exact point.
   function spreadDuplicates(list) {
     const groups = new Map();
     list.forEach((c) => {
@@ -436,7 +501,7 @@
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(c);
     });
-    const STEP = 0.0011;
+    const STEP = 0.0011; // degrees (~120 m)
     const GOLDEN = Math.PI * (3 - Math.sqrt(5));
     groups.forEach((g) => {
       g.forEach((c, i) => {
@@ -457,8 +522,8 @@
     });
     m.bindPopup(() => popupHTML(c), {
       maxWidth: 360,
-      autoPanPaddingTopLeft: [24, 140],
-      autoPanPaddingBottomRight: [24, 72],
+      autoPanPaddingTopLeft: popupPadding,
+      autoPanPaddingBottomRight: [20, 20],
     });
     return m;
   }
@@ -466,11 +531,11 @@
   // ---------- Render ----------
   function render({ fit = false } = {}) {
     const visible = companies.filter((c) => matches(c));
-    visibleTotal = visible.length;
     const mapped = visible.filter((c) => c._marker);
 
     // Update choropleth counts from currently filtered companies (ignoring province lock so map stays informative)
     const choroBase = companies.filter((c) => matches(c, "province"));
+    provinceBaseTotal = choroBase.length;
     provinceCountMap = new Map();
     choroBase.forEach((c) => {
       if (!c.province) return;
@@ -648,10 +713,14 @@
       btn.classList.toggle("active", state.choropleth);
       btn.setAttribute("aria-pressed", String(state.choropleth));
       $("#legend-heat").hidden = !state.choropleth;
+      $(".map-wrap").classList.toggle("heat-on", state.choropleth);
+      if (!state.choropleth) $("#province-hover").hidden = true;
       if (provincesLayer) provincesLayer.setStyle(provinceStyle);
     });
+    // Only an explicit choice is saved; until then the system theme is used
     $("#btn-theme").addEventListener("click", () => {
       applyTheme(state.theme === "dark" ? "light" : "dark");
+      storage.set(THEME_KEY, state.theme);
     });
 
     // Cmd+K Palette Controls
@@ -693,7 +762,7 @@
       }
     });
 
-    // Accordion & Tabs
+    // Accordion (opening one filter closes the others) & tabs
     const panels = [...document.querySelectorAll("#sidebar details.filter")];
     panels.forEach((d) => d.addEventListener("toggle", () => {
       if (d.open) panels.forEach((o) => { if (o !== d) o.open = false; });
@@ -716,6 +785,10 @@
   // ---------- Init ----------
   async function main() {
     applyTheme(state.theme);
+    // Show the shortcut that matches the user's platform
+    if (!/Mac|iPhone|iPad/.test(navigator.platform)) {
+      document.querySelectorAll(".shortcut").forEach((el) => { el.textContent = "Ctrl K"; });
+    }
     initMap();
     try {
       let data = window.BIST_DATA;
@@ -733,11 +806,12 @@
       spreadDuplicates(located);
       located.forEach((c) => { c._marker = makeMarker(c); });
       $("#count-total").textContent = companies.length;
+      $("#company-pill").textContent = `${companies.length} ŞİRKET`;
       if (data.scraped_at) {
         const date = new Date(data.scraped_at).toLocaleDateString("tr-TR", {
           day: "numeric", month: "long", year: "numeric",
         });
-        $("#updated").textContent = `Son güncelleme: ${date}`;
+        $("#updated").textContent = `Veriler en son ${date} tarihinde güncellenmiştir.`;
       }
       buildFilters();
       readHash();

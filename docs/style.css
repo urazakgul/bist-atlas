@@ -297,6 +297,9 @@ h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
   padding: 6px 10px; border-radius: 8px; transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 .hud-btn svg { width: 15px; height: 15px; flex: none; }
+.hud-btn svg[hidden] { display: none; }
+/* Provinces are clickable only while the density layer is on */
+.map-wrap:not(.heat-on) path.leaflet-interactive { cursor: grab; }
 .hud-btn kbd {
   font-family: var(--font-mono); font-size: 10px; color: var(--muted);
   background: var(--surface); border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px;
@@ -386,7 +389,8 @@ h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
 }
 .pop-grid {
   display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px;
-  max-height: clamp(90px, calc(var(--map-h, 100vh) - 340px), 290px); overflow-y: auto;
+  /* Title, notes and links take ~320px; the field list fits in the remaining map height */
+  max-height: clamp(90px, calc(var(--map-h, 100vh) - var(--popup-top, 20px) - 320px), 300px); overflow-y: auto;
 }
 .pop-grid dt { color: var(--muted); font-weight: 500; font-size: 12px; }
 .pop-grid dd { margin: 0; overflow-wrap: anywhere; }
@@ -448,6 +452,11 @@ h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
   font-size: 11.5px; color: var(--muted);
 }
 
+/* Icon-only toolbar buttons so the toolbar stays on one row */
+@media (max-width: 1240px) {
+  .hud-btn span, .hud-btn kbd { display: none; }
+}
+
 /* ---------- Mobile ---------- */
 .only-mobile { display: none; }
 .icon-btn { background: none; border: 0; font-size: 18px; cursor: pointer; color: var(--muted); }
@@ -465,8 +474,11 @@ h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
     transition: transform .22s ease; box-shadow: var(--shadow);
   }
   .sidebar.open { transform: none; }
-  .map-hud-top { top: 60px; left: 12px; right: 12px; }
-  .hud-btn span, .hud-btn kbd { display: none; }
+  .map-hud-top { top: 62px; left: 56px; right: 12px; flex-direction: column; align-items: flex-start; }
+  /* One horizontally scrollable row instead of wrapping over the map */
+  .preset-chips { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .preset-chip { flex: none; }
   .map-wrap:has(.leaflet-popup) :is(.fab, .leaflet-control-zoom, .map-hud-top) { visibility: hidden; }
-  .pop-grid { grid-template-columns: 1fr; gap: 2px; max-height: clamp(90px, calc(var(--map-h, 100vh) - 390px), 280px); }
+  .pop-grid { grid-template-columns: 1fr; gap: 2px; max-height: clamp(90px, calc(var(--map-h, 100vh) - 390px), 300px); }
+  .pop-grid dd { margin-bottom: 6px; }
 }

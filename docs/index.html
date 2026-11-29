@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BIST Atlas — Borsa İstanbul Şirket Haritası</title>
-  <meta name="description" content="Borsa İstanbul'daki 755 şirketin merkez adresleri, il yoğunluğu ve sektör analizi interaktif Türkiye haritası üzerinde.">
+  <meta name="description" content="Borsa İstanbul şirketlerinin merkez adresleri, il yoğunluğu ve sektör analizi interaktif Türkiye haritası üzerinde.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -25,7 +25,7 @@
         <div>
           <div class="brand-title-row">
             <h1>BIST Atlas</h1>
-            <span class="version-pill">755 ŞİRKET</span>
+            <span class="version-pill" id="company-pill">BIST</span>
           </div>
           <p class="subtitle">Borsa İstanbul merkez adres &amp; yoğunluk haritası</p>
         </div>
@@ -44,9 +44,9 @@
       <div class="summary">
         <div class="summary-stat">
           <strong id="count-shown">–</strong>
-          <span>/ <span id="count-total">–</span> şirket</span>
+          <span>/ <span id="count-total">–</span> şirket gösteriliyor</span>
         </div>
-        <button id="reset" class="link-btn" type="button">Sıfırla</button>
+        <button id="reset" class="link-btn" type="button">Filtreleri temizle</button>
       </div>
 
       <div id="active-province-bar" class="active-province-bar" hidden>
@@ -58,21 +58,21 @@
         <span class="visually-hidden">Şirket ara</span>
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <input id="search" type="search" placeholder="Şirket adı veya kodu ara…" autocomplete="off">
-        <kbd class="kbd-hint" title="Hızlı arama (Cmd+K)">⌘K</kbd>
+        <kbd class="kbd-hint shortcut" title="Hızlı arama">⌘K</kbd>
       </label>
 
       <details class="filter" open>
-        <summary>İşlem Gördüğü Pazar <span class="badge" data-badge="market"></span></summary>
+        <summary>Sermaye Piyasası Aracının İşlem Gördüğü Pazar <span class="badge" data-badge="market"></span></summary>
         <div class="options" id="filter-market"></div>
       </details>
 
       <details class="filter">
-        <summary>Şirket Sektörü <span class="badge" data-badge="sector"></span></summary>
+        <summary>Şirketin Sektörü <span class="badge" data-badge="sector"></span></summary>
         <div class="options" id="filter-sector"></div>
       </details>
 
       <details class="filter">
-        <summary>Dahil Olduğu Endeksler <span class="badge" data-badge="index"></span></summary>
+        <summary>Şirketin Dahil Olduğu Endeksler <span class="badge" data-badge="index"></span></summary>
         <input class="option-search" id="index-search" type="search" placeholder="Endeks ara…" autocomplete="off">
         <div class="options" id="filter-index"></div>
       </details>
@@ -122,7 +122,7 @@
     <!-- TAB 3: HAKKINDA -->
     <div class="tab-panel about" id="panel-about" role="tabpanel" aria-labelledby="tab-about" hidden>
       <p>Bir filtre grubunda birden fazla seçim yaptığınızda bunlardan herhangi birine uyan şirketler gösterilir. Farklı gruplarda seçim yaptığınızda ise şirketin her gruptaki seçime uyması gerekir. Şirket bilgileri KAP'tan alınmıştır.</p>
-      <p><strong>Kısayollar &amp; Özellikler:</strong> <code>⌘K</code> veya <code>/</code> tuşuyla 755 şirket arasında anında arama yapabilir, <strong>İl Yoğunluğu</strong> katmanıyla şehir bazlı ısı dağılımını görebilir ve haritadaki herhangi bir ile tıklayarak o şehre odaklanabilirsiniz.</p>
+      <p><strong>Kısayollar &amp; Özellikler:</strong> <code class="shortcut">⌘K</code> veya <code>/</code> tuşuyla şirketler arasında anında arama yapabilirsiniz. <strong>Yoğunluk</strong> katmanını açtığınızda şehir bazlı dağılımı görebilir, bir ile tıklayarak o ile göre filtreleyebilirsiniz.</p>
       <p>Hatalı bir bilgi görürseniz şirket kartının altındaki “Hata bildir” bağlantılarını kullanabilirsiniz. Genel öneri ve geri bildirimler için <a href="https://github.com/urazakgul/bist-atlas/issues/new" target="_blank" rel="noopener">GitHub'da issue açabilir</a> ya da <a href="https://x.com/intent/post?text=%40urazdev%20BIST%20Atlas%20hakk%C4%B1nda%3A%20&amp;url=https%3A%2F%2Furazakgul.github.io%2Fbist-atlas%2F" target="_blank" rel="noopener">X'te @urazdev'i etiketleyebilirsiniz</a>.</p>
       <div class="about-credits">
         <a class="social" href="https://x.com/urazdev" target="_blank" rel="noopener" aria-label="X profili @urazdev">
@@ -151,13 +151,13 @@
       </div>
 
       <div class="hud-actions">
-        <button id="btn-cmdk" class="hud-btn" type="button" title="Hızlı Şirket Ara (Cmd+K)">
+        <button id="btn-cmdk" class="hud-btn" type="button" title="Hızlı şirket ara">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           <span>Ara</span>
-          <kbd>⌘K</kbd>
+          <kbd class="shortcut">⌘K</kbd>
         </button>
-        <button id="btn-choropleth" class="hud-btn active" type="button" aria-pressed="true" title="İl yoğunluğu ısı haritasını aç/kapat">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <button id="btn-choropleth" class="hud-btn" type="button" aria-pressed="false" title="İl yoğunluğu ısı haritasını aç/kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></svg>
           <span>Yoğunluk</span>
         </button>
         <button id="btn-fit" class="hud-btn" type="button" title="Tüm Türkiye görünümüne dön">
@@ -180,7 +180,7 @@
         <span class="legend-item"><i class="legend-dot exact"></i>Mahalle</span>
         <span class="legend-item"><i class="legend-dot approx"></i>İlçe / İl</span>
       </div>
-      <div class="legend-heat" id="legend-heat">
+      <div class="legend-heat" id="legend-heat" hidden>
         <span>Az</span>
         <div class="heat-bar"></div>
         <span>Yoğun</span>
@@ -206,7 +206,7 @@
       <div class="cmdk-footer">
         <span><kbd>↑</kbd><kbd>↓</kbd> Seç</span>
         <span><kbd>↵</kbd> Haritada Uç</span>
-        <span id="cmdk-meta">755 BIST şirketi</span>
+        <span id="cmdk-meta"></span>
       </div>
     </div>
   </div>
