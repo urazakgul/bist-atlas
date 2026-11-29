@@ -161,18 +161,27 @@
     isDefaultView = true;
   }
 
+  // Zemin: karo sunucusu yok; Natural Earth sınırları (data/basemap.js) doğrudan çizilir.
+  // Deniz rengi #map arka planıdır (style.css).
+  const SHOW_PROVINCE_BORDERS = true;
+  function drawBasemap() {
+    const geo = window.BIST_BASEMAP;
+    if (!geo) return;
+    const renderer = L.canvas({ padding: 0.5 });
+    const layer = (data, style) => L.geoJSON(data, { style, interactive: false, renderer }).addTo(map);
+    layer(geo.countries, { fillColor: "#24272e", fillOpacity: 1, color: "#3a3f4a", weight: 0.8 });
+    layer(geo.turkey, { fillColor: "#2e323b", fillOpacity: 1, stroke: false });
+    if (SHOW_PROVINCE_BORDERS) {
+      layer(geo.provinces, { fill: false, color: "#454b57", weight: 0.6 });
+    }
+    layer(geo.turkey, { fill: false, color: "#5a6170", weight: 1 });
+    map.attributionControl.addAttribution('Sınırlar: <a href="https://www.naturalearthdata.com/">Natural Earth</a>');
+  }
+
   function initMap() {
-    map = L.map("map", { zoomControl: true, zoomSnap: 0.1, minZoom: 4, maxBounds: [[30, 18], [46, 52]] });
+    map = L.map("map", { zoomControl: true, zoomSnap: 0.1, minZoom: 4, maxZoom: 13, maxBounds: [[30, 18], [46, 52]] });
     showTurkey();
-    // Koyu altlık: Esri Dark Gray Canvas (anahtar gerektirmez, file:// ile de çalışır).
-    // Zemin ve yer adları ayrı katmanlar; 16'dan sonra karolar büyütülerek gösterilir.
-    const esri = (name) => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${name}/MapServer/tile/{z}/{y}/{x}`;
-    const tileOpts = { maxNativeZoom: 16, maxZoom: 19 };
-    L.tileLayer(esri("World_Dark_Gray_Base"), {
-      ...tileOpts,
-      attribution: 'Altlık &copy; <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, &copy; OpenStreetMap katkıcıları',
-    }).addTo(map);
-    L.tileLayer(esri("World_Dark_Gray_Reference"), tileOpts).addTo(map);
+    drawBasemap();
     markerLayer = L.layerGroup().addTo(map);
     // Kullanıcı haritayı oynatmadıysa pencere boyutu değişince yeniden sığdır
     map.on("dragstart zoomstart", () => { isDefaultView = false; });

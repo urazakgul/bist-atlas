@@ -12,3 +12,4 @@
 !/docs/data/
 /docs/data/*
 !/docs/data/companies.js
+!/docs/data/basemap.js
