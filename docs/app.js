@@ -179,7 +179,13 @@
   }
 
   function initMap() {
-    map = L.map("map", { zoomControl: true, zoomSnap: 0.1, minZoom: 4, maxZoom: 13, maxBounds: [[30, 18], [46, 52]] });
+    // Gezinme sınırı Türkiye'den geniş: kıyıya yakın bir şirketin kartı açılınca harita
+    // kartı sığdırmak için kayabilsin (dar sınırda kart ekranın dışında kalıyordu).
+    map = L.map("map", { zoomControl: true, zoomSnap: 0.1, minZoom: 4, maxZoom: 13, maxBounds: [[28, 14], [50, 56]] });
+    // Kart yüksekliği harita yüksekliğine göre sınırlanır (style.css: --map-h)
+    const setMapHeight = () => document.documentElement.style.setProperty("--map-h", `${map.getSize().y}px`);
+    setMapHeight();
+    map.on("resize", setMapHeight);
     showTurkey();
     drawBasemap();
     markerLayer = L.layerGroup().addTo(map);
