@@ -1,76 +1,215 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BIST Atlas</title>
-  <meta name="description" content="Borsa İstanbul şirketlerinin merkez adresleri Türkiye haritası üzerinde; endeks, sektör ve pazara göre filtrelenebilir.">
+  <title>BIST Atlas — Borsa İstanbul Şirket Haritası</title>
+  <meta name="description" content="Borsa İstanbul'daki 755 şirketin merkez adresleri, il yoğunluğu ve sektör analizi interaktif Türkiye haritası üzerinde.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <aside id="sidebar" class="sidebar">
     <header class="sidebar-head">
-      <div>
-        <h1>BIST Atlas</h1>
-        <p class="subtitle">Borsa İstanbul şirketlerinin merkez adresleri</p>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>BIST Atlas</h1>
+            <span class="version-pill">755 ŞİRKET</span>
+          </div>
+          <p class="subtitle">Borsa İstanbul merkez adres &amp; yoğunluk haritası</p>
+        </div>
       </div>
       <button id="close-sidebar" class="icon-btn only-mobile" aria-label="Filtreleri kapat">✕</button>
     </header>
 
     <nav class="tabs" role="tablist" aria-label="Kenar çubuğu bölümleri">
       <button type="button" class="tab" role="tab" id="tab-filters" aria-controls="panel-filters" aria-selected="true">Filtreler</button>
+      <button type="button" class="tab" role="tab" id="tab-analytics" aria-controls="panel-analytics" aria-selected="false">Analiz</button>
       <button type="button" class="tab" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false">Hakkında</button>
     </nav>
 
+    <!-- TAB 1: FİLTRELER -->
     <div class="tab-panel" id="panel-filters" role="tabpanel" aria-labelledby="tab-filters">
-    <div class="summary">
-      <span><strong id="count-shown">–</strong> / <span id="count-total">–</span> şirket gösteriliyor</span>
-      <button id="reset" class="link-btn" type="button">Filtreleri temizle</button>
-    </div>
+      <div class="summary">
+        <div class="summary-stat">
+          <strong id="count-shown">–</strong>
+          <span>/ <span id="count-total">–</span> şirket</span>
+        </div>
+        <button id="reset" class="link-btn" type="button">Sıfırla</button>
+      </div>
 
-    <label class="search">
-      <span class="visually-hidden">Şirket ara</span>
-      <input id="search" type="search" placeholder="Şirket adı veya kodu ara…" autocomplete="off">
-    </label>
+      <div id="active-province-bar" class="active-province-bar" hidden>
+        <span>İl filtresi: <strong id="active-province-name"></strong></span>
+        <button id="clear-province" type="button" aria-label="İl filtresini kaldır">✕</button>
+      </div>
 
-    <details class="filter" open>
-      <summary>Sermaye Piyasası Aracının İşlem Gördüğü Pazar <span class="badge" data-badge="market"></span></summary>
-      <div class="options" id="filter-market"></div>
-    </details>
+      <label class="search">
+        <span class="visually-hidden">Şirket ara</span>
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search" type="search" placeholder="Şirket adı veya kodu ara…" autocomplete="off">
+        <kbd class="kbd-hint" title="Hızlı arama (Cmd+K)">⌘K</kbd>
+      </label>
 
-    <details class="filter">
-      <summary>Şirketin Sektörü <span class="badge" data-badge="sector"></span></summary>
-      <div class="options" id="filter-sector"></div>
-    </details>
+      <details class="filter" open>
+        <summary>İşlem Gördüğü Pazar <span class="badge" data-badge="market"></span></summary>
+        <div class="options" id="filter-market"></div>
+      </details>
 
-    <details class="filter">
-      <summary>Şirketin Dahil Olduğu Endeksler <span class="badge" data-badge="index"></span></summary>
-      <input class="option-search" id="index-search" type="search" placeholder="Endeks ara…" autocomplete="off">
-      <div class="options" id="filter-index"></div>
-    </details>
+      <details class="filter">
+        <summary>Şirket Sektörü <span class="badge" data-badge="sector"></span></summary>
+        <div class="options" id="filter-sector"></div>
+      </details>
 
-    <details class="filter" id="unmapped-box" hidden>
-      <summary>Haritada gösterilemeyenler <span class="badge" id="unmapped-count"></span></summary>
-      <ul class="unmapped" id="unmapped-list"></ul>
-    </details>
+      <details class="filter">
+        <summary>Dahil Olduğu Endeksler <span class="badge" data-badge="index"></span></summary>
+        <input class="option-search" id="index-search" type="search" placeholder="Endeks ara…" autocomplete="off">
+        <div class="options" id="filter-index"></div>
+      </details>
+
+      <details class="filter" id="unmapped-box" hidden>
+        <summary>Haritada gösterilemeyenler <span class="badge" id="unmapped-count"></span></summary>
+        <ul class="unmapped" id="unmapped-list"></ul>
+      </details>
 
       <p class="updated" id="updated"></p>
     </div>
 
+    <!-- TAB 2: CANLI ANALİZ -->
+    <div class="tab-panel analytics" id="panel-analytics" role="tabpanel" aria-labelledby="tab-analytics" hidden>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">GÖSTERİLEN</span>
+          <strong class="kpi-val" id="kpi-shown">–</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">İL SAYISI</span>
+          <strong class="kpi-val" id="kpi-provinces">–</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">LİDER İL PAYI</span>
+          <strong class="kpi-val accent" id="kpi-top-share">–</strong>
+        </div>
+      </div>
+
+      <section class="analytics-card">
+        <div class="analytics-head">
+          <h2>İl Bazlı Yoğunluk</h2>
+          <span class="analytics-sub">Tıkla &amp; odaklan</span>
+        </div>
+        <div id="chart-provinces" class="bar-list"></div>
+      </section>
+
+      <section class="analytics-card">
+        <div class="analytics-head">
+          <h2>Ana Sektör Dağılımı</h2>
+          <span class="analytics-sub">İlk 8 sektör</span>
+        </div>
+        <div id="chart-sectors" class="bar-list"></div>
+      </section>
+    </div>
+
+    <!-- TAB 3: HAKKINDA -->
     <div class="tab-panel about" id="panel-about" role="tabpanel" aria-labelledby="tab-about" hidden>
       <p>Bir filtre grubunda birden fazla seçim yaptığınızda bunlardan herhangi birine uyan şirketler gösterilir. Farklı gruplarda seçim yaptığınızda ise şirketin her gruptaki seçime uyması gerekir. Şirket bilgileri KAP'tan alınmıştır.</p>
+      <p><strong>Kısayollar &amp; Özellikler:</strong> <code>⌘K</code> veya <code>/</code> tuşuyla 755 şirket arasında anında arama yapabilir, <strong>İl Yoğunluğu</strong> katmanıyla şehir bazlı ısı dağılımını görebilir ve haritadaki herhangi bir ile tıklayarak o şehre odaklanabilirsiniz.</p>
       <p>Hatalı bir bilgi görürseniz şirket kartının altındaki “Hata bildir” bağlantılarını kullanabilirsiniz. Genel öneri ve geri bildirimler için <a href="https://github.com/urazakgul/bist-atlas/issues/new" target="_blank" rel="noopener">GitHub'da issue açabilir</a> ya da <a href="https://x.com/intent/post?text=%40urazdev%20BIST%20Atlas%20hakk%C4%B1nda%3A%20&amp;url=https%3A%2F%2Furazakgul.github.io%2Fbist-atlas%2F" target="_blank" rel="noopener">X'te @urazdev'i etiketleyebilirsiniz</a>.</p>
-      <p><a class="social" href="https://x.com/urazdev" target="_blank" rel="noopener" aria-label="X profili @urazdev">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-        <span>@urazdev</span></a></p>
+      <div class="about-credits">
+        <a class="social" href="https://x.com/urazdev" target="_blank" rel="noopener" aria-label="X profili @urazdev">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          <span>@urazdev</span>
+        </a>
+        <a class="social" href="https://github.com/urazakgul/bist-atlas" target="_blank" rel="noopener">
+          <span>GitHub Repo ↗</span>
+        </a>
+      </div>
     </div>
   </aside>
 
   <main class="map-wrap">
     <button id="open-sidebar" class="fab only-mobile" type="button">Filtreler <span id="fab-count"></span></button>
+
+    <!-- Floating Quick-Filter Index Bar -->
+    <div class="map-hud-top" role="toolbar" aria-label="Hızlı endeks filtreleri ve harita kontrolleri">
+      <div class="preset-chips" id="preset-chips">
+        <button type="button" class="preset-chip active" data-preset="">Tümü</button>
+        <button type="button" class="preset-chip" data-preset="BIST 30">BIST 30</button>
+        <button type="button" class="preset-chip" data-preset="BIST 100">BIST 100</button>
+        <button type="button" class="preset-chip" data-preset="BIST TEKNOLOJİ">Teknoloji</button>
+        <button type="button" class="preset-chip" data-preset="BIST BANKA">Banka</button>
+        <button type="button" class="preset-chip" data-preset="BIST KATILIM 100">Katılım 100</button>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-cmdk" class="hud-btn" type="button" title="Hızlı Şirket Ara (Cmd+K)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Ara</span>
+          <kbd>⌘K</kbd>
+        </button>
+        <button id="btn-choropleth" class="hud-btn active" type="button" aria-pressed="true" title="İl yoğunluğu ısı haritasını aç/kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Yoğunluk</span>
+        </button>
+        <button id="btn-fit" class="hud-btn" type="button" title="Tüm Türkiye görünümüne dön">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>Türkiye</span>
+        </button>
+        <button id="btn-theme" class="hud-btn icon-only" type="button" aria-label="Temayı değiştir" title="Koyu / Açık Tema">
+          <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Floating Province Hover Pill -->
+    <div id="province-hover" class="province-hover" hidden></div>
+
+    <!-- Floating Bottom-Right Legend -->
+    <div class="map-legend" id="map-legend">
+      <div class="legend-row">
+        <span class="legend-item"><i class="legend-dot exact"></i>Mahalle</span>
+        <span class="legend-item"><i class="legend-dot approx"></i>İlçe / İl</span>
+      </div>
+      <div class="legend-heat" id="legend-heat">
+        <span>Az</span>
+        <div class="heat-bar"></div>
+        <span>Yoğun</span>
+      </div>
+    </div>
+
     <div id="map" role="region" aria-label="Şirket haritası"></div>
-    <div id="loading" class="loading">Veriler yükleniyor…</div>  </main>
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <span>BIST Atlas yükleniyor…</span>
+    </div>
+  </main>
+
+  <!-- Cmd+K Spotlight Command Palette -->
+  <div id="cmdk-backdrop" class="cmdk-backdrop" hidden>
+    <div class="cmdk-modal" role="dialog" aria-modal="true" aria-label="Hızlı şirket arama">
+      <div class="cmdk-input-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="cmdk-input" type="text" placeholder="Hisse kodu (THYAO, ASELS...), şirket adı veya şehir yazın…" autocomplete="off">
+        <kbd>ESC</kbd>
+      </div>
+      <ul id="cmdk-results" class="cmdk-results" role="listbox"></ul>
+      <div class="cmdk-footer">
+        <span><kbd>↑</kbd><kbd>↓</kbd> Seç</span>
+        <span><kbd>↵</kbd> Haritada Uç</span>
+        <span id="cmdk-meta">755 BIST şirketi</span>
+      </div>
+    </div>
+  </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="data/basemap.js"></script>
