@@ -224,8 +224,8 @@
     $("#kpi-shown").textContent = visible.length;
     $("#kpi-provinces").textContent = provCounts.size;
     const leaderShare = visible.length && topProvs.length
-      ? `${((topProvs[0][1] / visible.length) * 100).toFixed(1)}%`
-      : "0%";
+      ? `%${((topProvs[0][1] / visible.length) * 100).toFixed(1)}`
+      : "%0";
     $("#kpi-top-share").textContent = leaderShare;
 
     const maxP = topProvs[0]?.[1] || 1;
@@ -233,7 +233,7 @@
       const pct = ((n / maxP) * 100).toFixed(1);
       const share = ((n / Math.max(1, visible.length)) * 100).toFixed(1);
       return `<div class="bar-row" data-jump-province="${esc(prov)}">
-        <div class="bar-meta"><span class="bar-name">${esc(prov)}</span><span class="bar-val">${n} (${share}%)</span></div>
+        <div class="bar-meta"><span class="bar-name">${esc(prov)}</span><span class="bar-val">${n} (%${share})</span></div>
         <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
       </div>`;
     }).join("") || `<div class="cmdk-empty">Eşleşen veri yok</div>`;
@@ -342,7 +342,7 @@
             if (!state.choropleth) return;
             const count = provinceCountMap.get(fold(provName)) || 0;
             const share = provinceBaseTotal ? ((count / provinceBaseTotal) * 100).toFixed(1) : "0.0";
-            hoverEl.innerHTML = `${esc(provName)} · <strong>${count}</strong> şirket (${share}%)`;
+            hoverEl.innerHTML = `${esc(provName)} · <strong>${count}</strong> şirket (%${share})`;
             hoverEl.hidden = false;
             e.target.setStyle({ weight: 2.0, color: state.theme === "dark" ? "#38bdf8" : "#0284c7" });
           },
